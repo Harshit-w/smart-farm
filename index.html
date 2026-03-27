@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AgroSense — Smart Farm Monitor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="brand">
+    <span class="brand-icon">🌿</span>
+    <div>
+      <div class="brand-name">AgroSense</div>
+      <div class="brand-sub">Smart Farm OS</div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <a class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard')">
+      <span class="nav-icon">📊</span> Dashboard
+    </a>
+    <a class="nav-item" data-tab="sensors" onclick="switchTab('sensors')">
+      <span class="nav-icon">📡</span> Sensors
+    </a>
+    <a class="nav-item" data-tab="crops" onclick="switchTab('crops')">
+      <span class="nav-icon">🌾</span> Crop Advisor
+    </a>
+    <a class="nav-item" data-tab="irrigation" onclick="switchTab('irrigation')">
+      <span class="nav-icon">💧</span> Irrigation
+    </a>
+    <a class="nav-item" data-tab="analytics" onclick="switchTab('analytics')">
+      <span class="nav-icon">📈</span> Analytics
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="live-dot"></div>
+    <span>Live Monitoring</span>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div>
+      <h1 class="page-title" id="page-title">Farm Dashboard</h1>
+      <p class="page-sub" id="page-sub">Real-time overview of your farm</p>
+    </div>
+    <div class="topbar-right">
+      <!-- Location Search -->
+      <div class="location-search">
+        <input type="text" id="city-input" class="city-input" placeholder="🔍 City or 29.5, 79.54" onkeydown="if(event.key==='Enter') changeCity()"/>
+        <button class="city-btn" onclick="changeCity()">Go</button>
+      </div>
+      <div class="location-badge" id="location-badge">📍 Loading…</div>
+      <div class="source-badge" id="source-badge">●</div>
+      <div class="alert-bell" onclick="switchTab('dashboard')" title="Alerts">
+        🔔 <span class="alert-count" id="alert-count">0</span>
+      </div>
+      <!-- Theme Toggle -->
+      <button class="theme-toggle" id="theme-toggle" title="Toggle dark/light mode">
+        <span class="theme-icon">🌙</span>
+      </button>
+      <div class="time-badge" id="clock">--:--:--</div>
+    </div>
+  </header>
+
+  <!-- ══════════ DASHBOARD TAB ══════════ -->
+  <section class="tab active" id="tab-dashboard">
+
+    <!-- Stat Cards -->
+    <div class="stat-grid">
+      <div class="stat-card" style="--accent:#4ade80">
+        <div class="stat-icon">🌡️</div>
+        <div class="stat-val" id="d-temp">--°C</div>
+        <div class="stat-lbl">Temperature</div>
+        <div class="stat-bar"><div class="stat-fill" id="d-temp-bar" style="background:#4ade80"></div></div>
+      </div>
+      <div class="stat-card" style="--accent:#60a5fa">
+        <div class="stat-icon">💧</div>
+        <div class="stat-val" id="d-moist">--%</div>
+        <div class="stat-lbl">Soil Moisture</div>
+        <div class="stat-bar"><div class="stat-fill" id="d-moist-bar" style="background:#60a5fa"></div></div>
+      </div>
+      <div class="stat-card" style="--accent:#f59e0b">
+        <div class="stat-icon">🌬️</div>
+        <div class="stat-val" id="d-hum">--%</div>
+        <div class="stat-lbl">Humidity</div>
+        <div class="stat-bar"><div class="stat-fill" id="d-hum-bar" style="background:#f59e0b"></div></div>
+      </div>
+      <div class="stat-card" style="--accent:#a78bfa">
+        <div class="stat-icon">⚗️</div>
+        <div class="stat-val" id="d-ph">--</div>
+        <div class="stat-lbl">Soil pH</div>
+        <div class="stat-bar"><div class="stat-fill" id="d-ph-bar" style="background:#a78bfa"></div></div>
+      </div>
+    </div>
+
+    <!-- Alerts + Chart -->
+    <div class="row-2">
+      <div class="card chart-card">
+        <div class="card-head">📈 24h Temperature & Moisture</div>
+        <canvas id="dashChart" height="160"></canvas>
+      </div>
+      <div class="card alerts-card">
+        <div class="card-head">🔔 Farm Alerts</div>
+        <div id="alerts-list"><div class="loading-spin"></div></div>
+      </div>
+    </div>
+
+    <!-- NPK -->
+    <div class="card">
+      <div class="card-head">🧪 Soil Nutrients (NPK)</div>
+      <div class="npk-grid">
+        <div class="npk-item">
+          <div class="npk-label">Nitrogen (N)</div>
+          <div class="npk-bar-wrap"><div class="npk-fill n-fill" id="npk-n"></div></div>
+          <div class="npk-val" id="npk-n-val">--</div>
+        </div>
+        <div class="npk-item">
+          <div class="npk-label">Phosphorus (P)</div>
+          <div class="npk-bar-wrap"><div class="npk-fill p-fill" id="npk-p"></div></div>
+          <div class="npk-val" id="npk-p-val">--</div>
+        </div>
+        <div class="npk-item">
+          <div class="npk-label">Potassium (K)</div>
+          <div class="npk-bar-wrap"><div class="npk-fill k-fill" id="npk-k"></div></div>
+          <div class="npk-val" id="npk-k-val">--</div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ══════════ SENSORS TAB ══════════ -->
+  <section class="tab" id="tab-sensors">
+    <div class="sensor-grid" id="sensor-grid">
+      <div class="loading-spin"></div>
+    </div>
+  </section>
+
+  <!-- ══════════ CROP ADVISOR TAB ══════════ -->
+  <section class="tab" id="tab-crops">
+    <div class="row-2">
+      <div class="card">
+        <div class="card-head">🌡️ Enter Conditions</div>
+        <div class="form-group">
+          <label>Temperature (°C)</label>
+          <input type="number" id="cr-temp" class="farm-input" value="28" min="0" max="50"/>
+        </div>
+        <div class="form-group">
+          <label>Soil pH</label>
+          <input type="number" id="cr-ph" class="farm-input" value="6.5" step="0.1" min="4" max="9"/>
+        </div>
+        <div class="form-group">
+          <label>Soil Moisture (%)</label>
+          <input type="number" id="cr-moist" class="farm-input" value="55" min="0" max="100"/>
+        </div>
+        <button class="btn-primary" onclick="getCropRecommendations()">🔍 Get Recommendations</button>
+        <button class="btn-secondary" onclick="autofillFromSensors()">📡 Auto-fill from Sensors</button>
+      </div>
+      <div class="card">
+        <div class="card-head">🌾 Recommended Crops</div>
+        <div id="crop-results"><p class="hint">Fill in conditions and click Recommend.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ IRRIGATION TAB ══════════ -->
+  <section class="tab" id="tab-irrigation">
+    <div class="card">
+      <div class="card-head">💧 Irrigation Zone Control</div>
+      <div class="zone-grid" id="zone-grid"><div class="loading-spin"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-head">⏱️ Water Usage Summary</div>
+      <canvas id="irrigChart" height="120"></canvas>
+    </div>
+  </section>
+
+  <!-- ══════════ ANALYTICS TAB ══════════ -->
+  <section class="tab" id="tab-analytics">
+    <div class="row-2">
+      <div class="card">
+        <div class="card-head">📊 Sensor Trends (24h)</div>
+        <canvas id="analyticsChart" height="200"></canvas>
+      </div>
+      <div class="card">
+        <div class="card-head">🧮 Farm Health Score</div>
+        <div class="health-score-wrap">
+          <canvas id="healthChart" height="200"></canvas>
+          <div class="health-label" id="health-score-label">--</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">📋 Data Log</div>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>Timestamp</th><th>Temp °C</th><th>Moisture %</th><th>Humidity %</th><th>pH</th><th>Light</th></tr>
+          </thead>
+          <tbody id="data-log"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
